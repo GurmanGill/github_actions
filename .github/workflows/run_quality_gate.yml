@@ -1,0 +1,128 @@
+name: Reusable Quality Gate
+
+on:
+    workflow_call:
+        inputs:
+            python_version:
+                type: string
+                required: false
+                default: '3.11'
+
+permissions:
+    contents: read
+
+defaults:
+    run: 
+        shell: bash
+        working-directory: example/automated_testing
+
+jobs:
+  code-quality:
+    # Existing Ruff linting and formatting job
+      name: Code Quality
+      runs-on: ubuntu-latest
+      timeout-minutes: 5
+
+      steps:
+        - name: Checkout repository
+          uses: actions/checkout@v4
+
+        - name: Setup Python
+          uses: actions/setup-python@v5
+          with:
+            python-version: ${{ inputs.python_version }}
+
+        - name: Install Ruff
+          run: pip install ruff
+
+        - name: Liniting check
+          run: ruff check src/ tests/ --output-format=github
+
+        - name: Formatting check
+          run: ruff format --check src/ tests/
+
+  unit-tests:
+    # Existing Python testing and artifact upload job
+        name: Python Tests
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup Python
+              uses: actions/setup-python@v5
+              with:
+                python-version: ${{ inputs.python_version }}
+                cache: pip
+                cache-dependency-path: example/automated_testing/requirements-unit.txt
+
+            - name: Install dependencies
+              run: |
+                python -m pip install -r requirements-unit.txt
+
+            - name: Execute Python tests with coverage
+              run: |
+                python -m pytest \
+                    tests/test_calculator.py \
+                    tests/test_weather_api.py -v \
+                    --cov=src.calculator \
+                    --cov=src.weather_api \
+                    --cov-report=term-missing \
+                    --cov-report=xml:coverage-python.xml \
+                    --cov-fail-under=80
+
+            - name: Upload Python coverage
+              uses: actions/upload-artifact@v4
+              with:
+                name: coverage-python
+                path: example/automated_testing/coverage-python.xml
+                retention-days: 7
+                if-no-files-found: error
+                overwrite: true
+
+  spark-tests:
+    # Existing Spark testing and artifact upload job
+        name: Spark Tests
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup Python
+              uses: actions/setup-python@v5
+              with:
+                python-version: ${{ inputs.python_version }}
+                cache: pip
+                cache-dependency-path: |
+                  example/automated_testing/requirements.txt
+                  example/automated_testing/requirements-unit.txt
+
+            - name: Setup Java
+              uses: actions/setup-java@v4
+              with:
+                distribution: temurin
+                java-version: '17'
+
+            - name: Install dependencies
+              run: python -m pip install -r requirements.txt
+
+            - name: Execute Spark tests
+              env:
+                SPARK_LOCAL_IP: '127.0.0.1'
+              run: |
+                python -m pytest tests/test_transformations.py -v \
+                  --cov=src.transformations \
+                  --cov-report=term-missing \
+                  --cov-report=xml:coverage-spark.xml \
+                  --cov-fail-under=0
+
+            - name: Upload Spark coverage
+              uses: actions/upload-artifact@v4
+              with:
+                name: coverage-spark
+                path: example/automated_testing/coverage-spark.xml
+                retention-days: 7
+                if-no-files-found: error
+                overwrite: true

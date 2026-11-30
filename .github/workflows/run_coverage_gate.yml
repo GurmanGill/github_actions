@@ -1,0 +1,59 @@
+name: Reusable Coverage Gate
+
+on:
+  workflow_call:
+    inputs:
+      names:
+        description: JSON array of coverage report names
+        required: true
+        type: string
+
+      threshold:
+        description: Minimum coverage percentage
+        required: false
+        type: number
+        default: 80
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: examples/automated_testing
+
+jobs:
+    coverage:
+        name: Coverage Gate (${{ matrix.name }})
+        runs-on: ubuntu-latest
+
+        strategy:
+            fail-fast: false
+
+            matrix:
+                name: ${{ fromJSON(inputs.names) }}
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup Python
+              uses: actions/setup-python@v5
+              with:
+                python-version: '3.11'
+
+            - name: Download coverage artifacts
+              uses: actions/download-artifact@v4
+              with:
+                name: coverage-${{ matrix.name }}
+                path: examples/automated_testing/reports/
+
+            - name: Validate coverage
+              env:
+                REPORT_NAME: ${{ matrix.name }}
+                THRESHOLD: ${{ inputs.threshold }}
+            run: |
+                python scripts/validate_coverage.py \
+                --report "reports/coverage-${REPORT_NAME}.xml" \
+                --threshold "$THRESHOLD"
+                
