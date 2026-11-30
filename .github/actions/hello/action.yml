@@ -11,7 +11,11 @@ inputs:
     description: Target environment
     required: true
     default: dev
-
+  
+  api_token:
+    description: Authentication token
+    required: true
+    
 outputs:
   execution_id:
     description: Generate execution identifier
@@ -42,3 +46,15 @@ runs:
           TARGET_ENV: ${{ inputs.environment }}
         run: |
           echo "id=${TARGET_ENV}-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: Validate token
+        shell: bash
+        env:
+          API_TOKEN: ${{ inputs.api_token }}
+        run: |
+          if [ -z "$API_TOKEN" ]; then
+            echo "Token missing"
+            exit 1
+          fi
+
+          echo "Token available"
