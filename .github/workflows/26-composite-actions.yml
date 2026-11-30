@@ -15,10 +15,15 @@ jobs:
               uses: actions/checkout@v4
 
             - name: Execute custom action
+              id: custom-action
               uses: ./.github/actions/hello
               with:
                 username: developer
-                enviorment: stage
+                environment: stage
+
+            - name: Read action output
+              run: |
+                echo "Execution ID: ${{ steps.custom-action.outputs.execution_id }}"
 
             - name: Execute custom action again
               uses: ./.github/actions/hello

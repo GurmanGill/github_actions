@@ -12,6 +12,11 @@ inputs:
     required: true
     default: dev
 
+outputs:
+  execution_id:
+    description: Generate execution identifier
+    value: ${{ steps.generate.outputs.id }}
+
 runs:
     using: composite
 
@@ -29,3 +34,11 @@ runs:
           TARGET_ENV: ${{ inputs.environment }}
         run: |
           echo "Environment: $TARGET_ENV"
+
+      - name: Generate execution identifier
+        id: generate
+        shell: bash
+        env:
+          TARGET_ENV: ${{ inputs.environment }}
+        run: |
+          echo "id=${TARGET_ENV}-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
