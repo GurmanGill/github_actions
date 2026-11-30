@@ -19,6 +19,8 @@ jobs:
             component: spark
             threshold: 80
             run_tests: false
+        secrets:
+            api_token: $${{ secrets.API_KEY }}
 
     reports:
         runs-on: ubuntu-latest
