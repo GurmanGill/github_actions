@@ -20,6 +20,7 @@ jobs:
               with:
                 username: developer
                 environment: stage
+                api_token: ${{ secrets.API_KEY }}
 
             - name: Read action output
               run: |
@@ -30,9 +31,6 @@ jobs:
               with:
                 username: administrator
                 environment: prod
-
-            - name: Authenticate
-              uses: ./.github/actions/authenticate
-              with:
                 api_token: ${{ secrets.API_KEY }}
+                
                         
