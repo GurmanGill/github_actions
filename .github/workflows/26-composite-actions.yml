@@ -1,0 +1,28 @@
+name: Composite Action
+
+on:
+    workflow_dispatch:
+
+permissions:
+    read
+
+jobs:
+    execute:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v4
+
+            - name: Execute custom action
+              uses: ./.github/actions/hello
+              with:
+                username: developer
+                enviorment: stage
+
+            - name: Execute custom action again
+              uses: ./.github/actions/hello
+              with:
+                username: administrator
+                environment: prod
+              
