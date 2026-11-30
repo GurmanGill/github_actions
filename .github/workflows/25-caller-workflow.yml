@@ -1,0 +1,19 @@
+name: Caller Workflow
+
+on:
+    workflow_dispatch:
+
+jobs:
+    validate-python:
+        uses: ./.github/workflows/24-reusable-workflows.yml
+        with:
+            component: python
+            threshold: 80
+            run_tests: true
+
+    validate-spark:
+        uses: ./.github/workflows/24-reusable-workflows.yml
+        with:
+            component: spark
+            threshold: 80
+            run_tests: false
