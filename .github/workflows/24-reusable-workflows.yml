@@ -1,0 +1,35 @@
+name: Reusable Validation
+
+on:
+    workflow_call:
+        inputs:
+            component:
+                required: true
+                type: string
+
+            threshold:
+                required: false
+                type: number
+                default: 80
+
+            run_tests:
+                required:false
+                type: boolean
+                default: true
+
+jobs: 
+    validate:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Inspect configuration
+              env: 
+                COMPONENT: ${{ inputs.component }}
+                THRESHOLD: ${{ inputs.threshold }}
+              run: |
+                echo "Component: $COMPONENT"
+                echo "Threshold: $THRESHOLD"
+
+            - name: Execute tests
+              if: ${{ inputs.run_tests }}
+              run: echo "Running tests"
