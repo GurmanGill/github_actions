@@ -22,6 +22,10 @@ on:
                 description: Generated validation indentifier
                 value: ${{ jobs.validate.outputs.validation_id }}
 
+        secrets:
+            api_token:
+                required: true
+
 jobs: 
     validate:
         runs-on: ubuntu-latest
@@ -48,3 +52,14 @@ jobs:
                 COMPONENT: ${{ inputs.component }}
               run:
                 echo "id=${COMPONENT}-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+            - name: Validate credentials
+              env: 
+                API_TOKEN: ${{ secrets.api_token }}
+              run: |
+                if [ -z "$API_TOKEN" ]; then
+                    echo "Token missing"
+                    exit 1
+                fi
+
+                echo "Token available"
