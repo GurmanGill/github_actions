@@ -10,6 +10,7 @@ jobs:
             component: python
             threshold: 80
             run_tests: true
+        secrets: inherit
 
     validate-spark:
         uses: ./.github/workflows/24-reusable-workflows.yml
