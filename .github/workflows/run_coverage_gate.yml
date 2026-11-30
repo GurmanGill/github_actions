@@ -52,7 +52,7 @@ jobs:
               env:
                 REPORT_NAME: ${{ matrix.name }}
                 THRESHOLD: ${{ inputs.threshold }}
-            run: |
+              run: |
                 python scripts/validate_coverage.py \
                 --report "reports/coverage-${REPORT_NAME}.xml" \
                 --threshold "$THRESHOLD"
