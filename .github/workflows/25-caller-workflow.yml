@@ -17,3 +17,15 @@ jobs:
             component: spark
             threshold: 80
             run_tests: false
+
+    reports:
+        runs-on: ubuntu-latest
+        needs:
+            - validate-python
+            - validate-spark
+        
+        steps:
+            - name: Read workflow outputs
+              run: |
+                echo "Python: ${{ needs.validate-python.outputs.validation_id }}"
+                echo "Spark: ${{ needs.validate-spark.outputs.validation_id }}"
