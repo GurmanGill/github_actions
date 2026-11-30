@@ -12,7 +12,7 @@ inputs:
     required: true
     default: dev
 
-  runs:
+runs:
     using: composite
 
     steps:
