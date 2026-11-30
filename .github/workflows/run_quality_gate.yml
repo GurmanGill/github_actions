@@ -98,7 +98,7 @@ jobs:
               uses: ./.github/actions/setup-python-environment
               with:
                 python_verion: ${{ inputs.python_version }}
-                requirements_file: example/automated_testing/requirements-unit.txt
+                requirements_file: example/automated_testing/requirements.txt
                 cache_dependency_path: |
                     example/automated_testing/requirements.txt
                     example/automated_testing/requirements-unit.txt
