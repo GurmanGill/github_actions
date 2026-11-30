@@ -17,9 +17,17 @@ on:
                 type: boolean
                 default: true
 
+        outputs:
+            validation_id:
+                description: Generated validation indentifier
+                value: ${{ jobs.validate.outputs.validation_id }}
+
 jobs: 
     validate:
         runs-on: ubuntu-latest
+
+        outputs:
+            validation_id: ${{ steps.result.outputs.id}}
 
         steps:
             - name: Inspect configuration
@@ -33,3 +41,10 @@ jobs:
             - name: Execute tests
               if: ${{ inputs.run_tests }}
               run: echo "Running tests"
+
+            - name: Generate validation identifier
+              id: result
+              env:
+                COMPONENT: ${{ inputs.component }}
+              run:
+                echo "id=${COMPONENT}-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
