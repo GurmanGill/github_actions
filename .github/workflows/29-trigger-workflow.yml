@@ -1,0 +1,21 @@
+name: Trigger Another Workflow
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+
+    steps:
+      - name: Trigger automated testing
+        run: |
+          gh workflow run 20-automated-testing.yml \
+            --ref "$GITHUB_REF_NAME"
