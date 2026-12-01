@@ -18,5 +18,6 @@ def classify_number(value: int) -> str:
 
     return "zero"
 
+
 def test_add():
-    assert add(2, 3) == 100
+    assert add(2, 3) == 5
