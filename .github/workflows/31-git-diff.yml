@@ -26,12 +26,23 @@ jobs:
 
       - name: Detect changed files
         env:
-            EVENT_NAME: ${{ github.event_name }}
-            PUSH_BEFORE: ${{ github.event.before }}
-            PUSH_AFTER: ${{ github.event.after }}
-            PR_BASE: ${{ github.event.pull_request.base.sha }}
-            PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-            if [ "$EVENT_NAME" = "pull_request" ]; then
-                git diff --name-only '$PR_BASE...$PR_HEAD'
-            elif [ "EVENT_NAME" = "push" ] && 
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+
+            git diff --name-only "$PR_BASE...$PR_HEAD"
+
+          elif [ "$EVENT_NAME" = "push" ] &&
+               git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+
+            git diff --name-only "$PUSH_BEFORE" "$PUSH_AFTER"
+
+          else
+
+            git diff --name-only origin/main...HEAD
+
+          fi
