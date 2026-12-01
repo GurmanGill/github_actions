@@ -1,0 +1,37 @@
+name: Git Change Detection
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - "feature/**"
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed files
+        env:
+            EVENT_NAME: ${{ github.event_name }}
+            PUSH_BEFORE: ${{ github.event.before }}
+            PUSH_AFTER: ${{ github.event.after }}
+            PR_BASE: ${{ github.event.pull_request.base.sha }}
+            PR_HEAD: ${{ github.event.pull_request.base.sha }}
+        run: |
+            if [ '$EVENT_NAME' = 'pull_request' ]; then
+                git diff --name-only '$PR_BASE...$PR_HEAD'
+            elif [ 'EVENT_NAME' = 'push' ] && 
