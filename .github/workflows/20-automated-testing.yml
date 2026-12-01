@@ -84,7 +84,7 @@ jobs:
       threshold: 80
 
   quality-gate:
-    name: Quality Gate
+    name: ${{ github.event_name == 'pull_request' && 'PR Quality Gate' || 'Feature Quality Gate' }}
     runs-on: ubuntu-latest
 
     needs:
