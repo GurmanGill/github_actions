@@ -1,0 +1,29 @@
+name: Token Permissions
+
+on: 
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    issues: read
+
+jobs:
+    validate-permissions:
+        runs-on: ubuntu-latest
+
+        env:
+            GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            GH_REPO: ${{ github.repository }}
+
+        steps:
+            - name: Read repository information
+              run: gh repo view
+
+            - name: Read issues
+              run: gh issue list
+
+            - name: Create issue
+              run: |
+                gh issue create \
+                    --title "Permission Test"
+                    --body "Testing Github Actions token permissions"
