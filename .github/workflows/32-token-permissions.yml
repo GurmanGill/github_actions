@@ -28,5 +28,5 @@ jobs:
             - name: Create issue
               run: |
                 gh issue create \
-                    --title "Permission Test"
+                    --title "Permission Test" \
                     --body "Testing Github Actions token permissions"
