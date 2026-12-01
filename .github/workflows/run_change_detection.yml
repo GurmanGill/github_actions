@@ -73,5 +73,5 @@ jobs:
       - name: Classify changed components
         id: classify
         run: |
-          python examples/automated_testing/scripts/detect_changes.py \
+          python example/automated_testing/scripts/detect_changes.py \
             changed_files.txt
