@@ -1,0 +1,17 @@
+# Default repository owner
+* @gurman-gill-kr
+
+# GitHub workflows
+/.github/workflows/ @gurman-gill-kr
+
+# Composite actions
+/.github/actions/ @gurman-gill-kr
+
+# Python application
+/examples/automated_testing/src/ @gurman-gill-kr
+
+# Automated tests
+/examples/automated_testing/tests/ @gurman-gill-kr
+
+# Protect ownership configuration
+/.github/CODEOWNERS @gurman-gill-kr
