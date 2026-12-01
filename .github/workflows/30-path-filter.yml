@@ -1,0 +1,21 @@
+name: Path Filtering
+
+on:
+    workflow_dispatch:
+
+    push:
+        branches:
+            - 'feature/**'
+
+        paths:
+            - 'example/automated_testing/**'
+            - '.github/workflows/**'
+            - '.github/actions/**'
+
+jobs:
+    validate:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Execute validation
+              run: echo 'Application or CLI configuration changed'
