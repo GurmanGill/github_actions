@@ -8,6 +8,14 @@ on:
                 required: false
                 default: '3.11'
 
+            python_changed:
+              type: boolean
+              default: true
+
+            spark_changed:
+              type: boolean
+              default: true
+
 permissions:
     contents: read
 
@@ -47,6 +55,8 @@ jobs:
         runs-on: ubuntu-latest
         needs: code-quality
 
+        if: ${{ inputs.python_changed }}
+
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
@@ -83,6 +93,8 @@ jobs:
         name: Spark Tests
         runs-on: ubuntu-latest
         needs: code-quality
+
+        if: ${{ inputs.spark_changed }}
 
         steps:
             - name: Checkout repository

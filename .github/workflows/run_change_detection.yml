@@ -1,0 +1,77 @@
+name: Change Detection
+
+on:
+  workflow_call:
+    outputs:
+      python_changed:
+        value: ${{ jobs.detect.outputs.python_changed }}
+
+      spark_changed:
+        value: ${{ jobs.detect.outputs.spark_changed }}
+
+      has_changes:
+        value: ${{ jobs.detect.outputs.has_changes }}
+
+      components:
+        value: ${{ jobs.detect.outputs.components }}
+
+
+permissions:
+    contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+
+    outputs:
+      python_changed: ${{ steps.classify.outputs.python_changed }}
+      spark_changed: ${{ steps.classify.outputs.spark_changed }}
+      has_changes: ${{ steps.classify.outputs.has_changes }}
+      components: ${{ steps.classify.outputs.components }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+            python-version: '3.11'
+
+      - name: Detect changed files
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+
+            git diff --no-renames --name-only \
+              "$PR_BASE...$PR_HEAD" > changed_files.txt
+
+          elif [ "$EVENT_NAME" = "push" ] &&
+               git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+
+            git diff --no-renames --name-only \
+              "$PUSH_BEFORE" "$PUSH_AFTER" > changed_files.txt
+
+          else
+
+            # Manual execution or unavailable push history:
+            # run all application checks.
+            echo ".github/workflows/force-validation" \
+              > changed_files.txt
+
+          fi
+
+          cat changed_files.txt
+        
+      - name: Classify changed components
+        id: classify
+        run: |
+          python examples/automated_testing/scripts/detect_changes.py \
+            changed_files.txt
