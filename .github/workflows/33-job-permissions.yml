@@ -1,0 +1,39 @@
+name: Job Level Permissions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate application
+        run: echo "Validation successful"
+
+  create-issue:
+    runs-on: ubuntu-latest
+    needs: validate
+
+    permissions:
+      issues: write
+
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create issue
+        run: |
+          gh issue create \
+            --title "Validation completed" \
+            --body "Automated validation completed successfully."
