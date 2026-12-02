@@ -10,8 +10,8 @@ jobs:
         runs-on: ubuntu-latest
 
         env:
-            GH_TOKEN: {{ secrets.LAB_PAT }}
-            GH_REPO: {{ github.repository }}
+            GH_TOKEN: ${{ secrets.LAB_PAT }}
+            GH_REPO: ${{ github.repository }}
 
         steps:
             - name: Inspect Authenticate identity
