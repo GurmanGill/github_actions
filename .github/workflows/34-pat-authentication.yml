@@ -1,0 +1,21 @@
+name: PAT Authentication
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+    authenticate:
+        runs-on: ubuntu-latest
+
+        env:
+            GH_TOKEN: {{ secrets.LAB_PAT }}
+            GH_REPO: {{ github.repository }}
+
+        steps:
+            - name: Inspect Authenticate identity
+              run: gh api user --jq '.login'
+
+            - name: Read repository
+              run: gh repo view
