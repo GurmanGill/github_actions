@@ -5,7 +5,7 @@ on:
 
 permissions:
     contents: read
-    issues: read
+    issues: write
 
 jobs:
     validate-permissions:
@@ -16,6 +16,9 @@ jobs:
             GH_REPO: ${{ github.repository }}
 
         steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
             - name: Read repository information
               run: gh repo view
 
