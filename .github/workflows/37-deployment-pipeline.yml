@@ -31,6 +31,8 @@ jobs:
         with:
             target_environment: DEV
 
+        secrets: inherit
+
     deploy-stage:
         needs: deploy-dev
 
