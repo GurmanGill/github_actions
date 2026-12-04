@@ -1,0 +1,52 @@
+name: Deployment Pipeline
+
+run-name: Deployment initiated by ${{ github.actor }}
+
+on:
+    workflow_dispatch:
+
+    push:
+        branches:
+            - main
+
+permissions:
+    contents: read
+
+jobs:
+    validate-branch:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Validate source branch
+              run: |
+                if [ "$GITHUB_REF_NAME" != "main" ] ||
+                   [ "$GITHUB_REF_TYPE" != "branch" ]; then
+                  echo "::error::Deployments must originate from main"
+                  exit 1
+                fi
+
+                echo "Source branch validated"
+
+    deploy-dev:
+        needs: validate-branch
+
+        uses: ./.github/workflows/run_deployment.yml
+
+        with:
+            target_environment: DEV
+
+    deploy-stage:
+        needs: deploy-dev
+
+        uses: ./.github/workflows/run_deployment.yml
+
+        with:
+            target_environment: STAGE
+
+    deploy-prod:
+        needs: deploy-stage
+
+        uses: ./.github/workflows/run_deployment.yml
+
+        with:
+            target_environment: PROD
