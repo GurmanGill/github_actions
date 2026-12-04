@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+      group: deployment-${{ inputs.target_environment }}
+      cancel-in-progress: false
+
 jobs:
   deploy:
     name: Deploy to ${{ inputs.target_environment }}
