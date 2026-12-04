@@ -40,6 +40,8 @@ jobs:
 
         with:
             target_environment: STAGE
+        
+        secrets: inherit
 
     deploy-prod:
         needs: deploy-stage
@@ -48,3 +50,5 @@ jobs:
 
         with:
             target_environment: PROD
+
+        secrets: inherit
