@@ -15,8 +15,8 @@ jobs:
         steps:
             - name: Validate source branch
               run: |
-                if [ "GITHUB_REF_NAME" != "main" ] ||
-                   [ "GITHUB_REF_TYPE" != "branch" ]; then
+                if [ "$GITHUB_REF_NAME" != "main" ] ||
+                   [ "$GITHUB_REF_TYPE" != "branch" ]; then
                   echo "::error::Deployments must originate from main"
                   exit 1
                 fi
