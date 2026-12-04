@@ -1,0 +1,61 @@
+
+name: Reusable Deployment
+
+on:
+  workflow_call:
+    inputs:
+      target_environment:
+        description: Target deployment environment
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.target_environment }}
+
+    runs-on: ubuntu-latest
+
+    environment:
+      name: ${{ inputs.target_environment }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate environment
+        env:
+          TARGET_ENV: ${{ vars.TARGET_ENV }}
+          EXPECTED_ENV: ${{ inputs.target_environment }}
+          API_TOKEN: ${{ secrets.API_TOKEN }}
+        run: |
+          if [ "$TARGET_ENV" != "$EXPECTED_ENV" ]; then
+            echo "::error::Invalid environment configuration"
+            exit 1
+          fi
+
+          if [ -z "$API_TOKEN" ]; then
+            echo "::error::API token missing"
+            exit 1
+          fi
+
+          echo "Environment validation successful"
+
+      - name: Display deployment configuration
+        env:
+          API_URL: ${{ vars.API_URL }}
+          BATCH_SIZE: ${{ vars.BATCH_SIZE }}
+          LOG_LEVEL: ${{ vars.LOG_LEVEL }}
+        run: |
+          echo "API URL: $API_URL"
+          echo "Batch size: $BATCH_SIZE"
+          echo "Log level: $LOG_LEVEL"
+          echo "Commit: $GITHUB_SHA"
+
+      - name: Deploy application
+        run: |
+          echo "Deploying application..."
+          sleep 5
+          echo "Deployment successful"
